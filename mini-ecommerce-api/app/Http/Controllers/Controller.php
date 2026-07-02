@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 abstract class Controller
 {
+
     protected function apiValidator(array $data, array $rules)
     {
         return Validator::make($data, $rules);

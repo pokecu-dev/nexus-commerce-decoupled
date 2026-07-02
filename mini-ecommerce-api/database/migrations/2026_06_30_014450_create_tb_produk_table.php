@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tb_produk', function (Blueprint $table) {
-            $table->id('ID_PRODUK');
+        Schema::create('tb_product', function (Blueprint $table) {
+            $table->id('ID_PRODUCT');
             $table->unsignedBigInteger('ID_TOKO')->nullable(); // FK ke tabel toko di atas
             $table->string('NAMA_PRODUK', 150);
             $table->string('HARGA', 15);
@@ -34,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tb_produk');
+        Schema::dropIfExists('tb_product');
     }
 };

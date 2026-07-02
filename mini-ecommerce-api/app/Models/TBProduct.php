@@ -4,14 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Database\Factories\ProductFactory;
 
-class TbProduk extends Model
+class TBProduct extends Model
 {
     use HasFactory;
 
-    protected $table = 'tb_produk';
+    protected $table = 'tb_product';
 
-    protected $primaryKey = 'ID_PRODUK';
+    protected $primaryKey = 'ID_PRODUCT';
 
     protected $fillable = [
         'ID_TOKO',
@@ -29,4 +30,11 @@ class TbProduk extends Model
         'created_at',
         'updated_at',
     ];
+
+    protected static function newFactory()
+    {
+        return ProductFactory::new(); 
+        
+    }
+    
 }

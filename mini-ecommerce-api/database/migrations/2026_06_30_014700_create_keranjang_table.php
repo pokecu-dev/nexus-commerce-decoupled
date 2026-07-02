@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('keranjang', function (Blueprint $table) {
             $table->id('ID_KERANJANG');
             $table->unsignedBigInteger('ID_USER'); // UPPERCASE!
-            $table->unsignedBigInteger('ID_PRODUK'); // UPPERCASE!
+            $table->unsignedBigInteger('ID_PRODUCT'); // UPPERCASE!
             $table->integer('QTY')->default(1); // UPPERCASE!
             $table->timestamps();
 

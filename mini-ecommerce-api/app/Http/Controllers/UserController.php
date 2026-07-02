@@ -16,4 +16,20 @@ class UserController extends Controller
             'data' => $users
         ]);
     }
+    
+
+
+    public static function UserByToken(string $token) {
+
+        $user = DB::table('users')->where('TOKEN',$token)->first();
+
+        if(!$user){
+            return null;
+        }
+
+        return $user;
+    }
+
+    
+
 }

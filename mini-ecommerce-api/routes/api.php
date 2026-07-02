@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\Pembeli\CartController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,7 @@ use Illuminate\Auth\AuthManager;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\API\ProfileController;
+use App\Http\Controllers\UpdateAccountController;
 
 use function PHPUnit\Framework\isInt;
 
@@ -142,6 +144,8 @@ Route::middleware('auth.check')->group(function (){
     // univ namun harus login
     Route::get('/profile',[ProfileController::class, 'profile']);
 
+    Route::post('/updatePass',[UpdateAccountController::class,'edit']);
+
 
     // admin
     Route::middleware(['role.check:ADMIN'])->group(function(){
@@ -155,8 +159,8 @@ Route::middleware('auth.check')->group(function (){
     
     // pembeli
     Route::middleware(['auth.check:PEMBELI'])->group(function(){
-        // Route::get('/cart', [CartController::class, 'index']);
-        // Route::post('/cart', [CartController::class, 'store']);
+        Route::get('/cart', [CartController::class, 'ShowCart']);
+        Route::POST('/AddTocart', [CartController::class,'AddToCart']);
 
         // Route::post('/checkout', [OrderController::class, 'checkout']);
     });

@@ -3,30 +3,153 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Nexus Commerce - Login</title>
     <script src="./assets/js/auth-guard.js"></script>
-    <!-- <script src="./assets/js/basicCheck.js"></script> -->
     <style>
+      :root {
+        --primary-blue: #2563eb;
+        --hover-blue: #1d4ed8;
+        --bg-gray: #f8fafc;
+        --text-dark: #1e293b;
+        --border-color: #cbd5e1;
+      }
+
       body {
-        background-color: #f4f4f4;
-        /* background-color: white; */
-        font-family: Arial, sans-serif;
+        background-color: var(--bg-gray);
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .login-container {
+        background-color: #ffffff;
+        padding: 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        width: 100%;
+        max-width: 400px;
+        box-sizing: border-box;
+      }
+
+      .brand-title {
+        color: var(--primary-blue);
+        margin: 0 0 0.5rem 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .brand-subtitle {
+        color: #64748b;
+        margin: 0 0 2rem 0;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        box-sizing: border-box;
+      }
+
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      }
+
+      input[type="submit"] {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: var(--primary-blue);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 0.5rem;
+      }
+
+      input[type="submit"]:hover {
+        background-color: var(--hover-blue);
+      }
+
+      input[type="submit"]:disabled {
+        background-color: #93c5fd;
+        cursor: not-allowed;
+      }
+
+      #notif {
+        margin-top: 1.25rem;
+        padding: 0.75rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        text-align: center;
+        display: none; /* Sembunyikan kalau kosong */
+      }
+
+      /* Alert states */
+      .alert-info {
+        display: block !important;
+        background-color: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+      }
+
+      .alert-danger {
+        display: block !important;
+        background-color: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
       }
     </style>
   </head>
   <body>
-    <form id="form-data">
-      <br />
-      <label>username atau email</label>
-      <input type="text" id="username" name="username" required />
-      <br />
-      <br />
-      <label>password</label>
-      <input type="password" id="password" name="password" required />
-      <input type="submit" id="submit-btn" value="login"/>
-    </form>
-    <div id="notif"></div>
+
+    <div class="login-container">
+      <h1 class="brand-title">Nexus Commerce</h1>
+      <p class="brand-subtitle">Silakan login ke akun Anda</p>
+
+      <form id="form-data">
+        <div class="form-group">
+          <label for="username">username atau email</label>
+          <input type="text" id="username" name="username" placeholder="Masukkan username/email" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="password">password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required />
+        </div>
+
+        <input type="submit" id="submit-btn" value="Log In"/>
+      </form>
+
+      <div id="notif"></div>
+    </div>
 
     <script>
       document.getElementById('form-data').onsubmit = async (event) => {
@@ -34,11 +157,13 @@
 
         const submitBtn = document.getElementById('submit-btn');
         const notif = document.getElementById('notif');
+        
+        // Reset state & styling notif
         submitBtn.disabled = true;
-        notif.innerText = 'Memproses...';
+        notif.className = 'alert-info';
+        notif.textContent = 'Memproses...'; // Lebih aman dari XSS dibanding innerHTML/innerText
         
         const form_data = new FormData(event.target);
-
         const dataJson = Object.fromEntries(form_data.entries());
 
         try {
@@ -52,15 +177,16 @@
           if (data.status === 'success') {
             localStorage.setItem('smlvl', data.data);
             localStorage.setItem('token_sigma', data.token);
-            // console.log(data.message)
-            // console.log(data)
             window.location.reload();
           } else {
-            console.log(data.message)
-            notif.innerText = data.message;
+            submitBtn.disabled = false;
+            notif.className = 'alert-danger';
+            notif.textContent = data.message || 'Login gagal.';
           }
         } catch (error) {
-          notif.innerText = 'error' + error.message;
+          submitBtn.disabled = false;
+          notif.className = 'alert-danger';
+          notif.textContent = 'Terjadi kesalahan sistem: ' + error.message;
         }
       };
     </script>

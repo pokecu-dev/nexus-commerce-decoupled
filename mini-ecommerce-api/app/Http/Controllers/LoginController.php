@@ -18,6 +18,7 @@ class LoginController extends Controller
 
 
         $users = DB::table('users')->where('USERNAME',$username)->orWhere('EMAIL',$username)->first();
+        // && Hash::check($password,$users->PASS)
         
         if($users && Hash::check($password,$users->PASS)){   
 
@@ -30,7 +31,7 @@ class LoginController extends Controller
 
             if(!$users->TOKEN){
                 
-                $token = bin2hex(random_bytes(16));
+                $token =  bin2hex(random_bytes(16));
 
                 DB::table('users')
                 ->where("ID",$users->ID)

@@ -16,7 +16,7 @@ class Userseeder extends Seeder
     {
         DB::table('users')->insert([
             [
-                'ID' => 1, 'USERNAME' => 'adin', 'PASS' => '$2y$10$hwbGXKyRhBP/CFqrkPQCHOBE/ee7An7yIrwYdPlselw2.wcACryKG', 
+                'ID' => 1, 'USERNAME' => 'adin', 'PASS' => '$2y$12$rQh2bEH8OfJW2539Qrig6eAY1dFhnayOe74qcsv/eUNbx7xIOeCIe', 
                 'NAMA_LENGKAP' => 'MUHAMMAD SAIFUDDIN', 'NO_TLP' => '+62 812 3580 7937', 'EMAIL' => 'adin@dnproject.my.id', 
                 'ROLE' => 'PEMBELI', 'FOTO_USERS' => '57717d6c54430bdbf77a884dcc109e93.png', 'STATUS' => '1'
             ],
