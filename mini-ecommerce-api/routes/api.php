@@ -11,6 +11,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\UpdateAccountController;
+use App\Http\Controllers\API\ProductController;
 
 use function PHPUnit\Framework\isInt;
 
@@ -132,6 +133,8 @@ Route::post('/verify-token', function (Request $request){
 
 });
 
+Route::get('/ViewAllProduct',[ProductController::class, 'AllProduct']);
+
 // Route::get('/products', [ProductController::class, 'index']);
 // Route::get('/products/{id}', [ProductController::class, 'show']);
 
@@ -146,6 +149,7 @@ Route::middleware('auth.check')->group(function (){
 
     Route::post('/updatePass',[UpdateAccountController::class,'edit']);
 
+    // Route::get('/viewProduct',)
 
     // admin
     Route::middleware(['role.check:ADMIN'])->group(function(){
