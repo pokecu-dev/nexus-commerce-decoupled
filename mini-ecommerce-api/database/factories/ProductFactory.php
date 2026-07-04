@@ -22,7 +22,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         
-        $tokoId = DB::table('list_toko')->pluck('ID')->random();
+        $tokoId = DB::table('store')->pluck('ID')->random();
 
         return [
             'ID_TOKO'     => $tokoId,
@@ -32,13 +32,13 @@ class ProductFactory extends Factory
             ]) . ' ' . $this->faker->numberBetween(1, 100),
             'HARGA'       => (string) $this->faker->numberBetween(5000, 250000), // Disimpan jadi string sesuai migration-mu (15)
             'KATEGORI'    => $this->faker->randomElement(['makanan', 'minuman', 'snack', 'pakaian', 'elektronik', 'umum']),
-            'STOK'        => $this->faker->numberBetween(0, 150),
+            'STOCK'        => $this->faker->numberBetween(0, 150),
             'STATUS'      => $this->faker->randomElement(['tersedia', 'habis', 'nonaktif']),
             'FOTO_PRODUK' => 'produk-' . $this->faker->numberBetween(1, 5) . '.jpg', // Dummy nama file
             'DESK'        => $this->faker->paragraph(),
             'RATING'      => $this->faker->randomFloat(1, 3.5, 5.0), // Rating acak antara 3.5 sampai 5.0
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'CREATED_AT'  => now(),
+            'UPDATED_AT'  => now(),
         ];
     }
 }

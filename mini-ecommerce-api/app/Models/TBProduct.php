@@ -10,7 +10,10 @@ class TBProduct extends Model
 {
     use HasFactory;
 
-    protected $table = 'tb_product';
+    const CREATED_AT = 'CREATED_AT';
+    const UPDATED_AT = 'UPDATED_AT';
+
+    protected $table = 'product';
 
     protected $primaryKey = 'ID_PRODUCT';
 
@@ -27,8 +30,8 @@ class TBProduct extends Model
     ];
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
+        'CREATED_AT',
+        'UPDATED_AT',
     ];
 
     protected static function newFactory()

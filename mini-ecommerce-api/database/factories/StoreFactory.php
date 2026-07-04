@@ -37,10 +37,10 @@ class StoreFactory extends Factory
             'NAMA_TOKO'  => $this->faker->company() . ' Official',
             'FOTO_TOKO'  => 'toko-' . $this->faker->numberBetween(1, 3) . '.png',
             'QRIS'       => 'qris_dummy_' . $this->faker->uuid() . '.png',
-            'id_penjual' => $penjualId, // Pasti terisi ID User yang ber-role penjual
+            'ID_PENJUAL' => $penjualId, // Pasti terisi ID User yang ber-role penjual
             'STATUS'     => $this->faker->randomElement(['1', '0']),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'CREATED_AT' => now(),
+            'UPDATED_AT' => now(),
         ];
     }
 }

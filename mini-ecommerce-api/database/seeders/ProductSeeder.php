@@ -14,7 +14,7 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        if (DB::table('list_toko')->count() == 0) {
+        if (DB::table('store')->count() == 0) {
             $this->command->info('Waduh bang, isi dulu seeder list_toko nya baru run seeder produk ini!');
             return;
         }

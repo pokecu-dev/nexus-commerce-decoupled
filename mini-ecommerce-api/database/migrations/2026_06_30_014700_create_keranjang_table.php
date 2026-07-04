@@ -16,14 +16,17 @@ return new class extends Migration
             $table->unsignedBigInteger('ID_USER'); // UPPERCASE!
             $table->unsignedBigInteger('ID_PRODUCT'); // UPPERCASE!
             $table->integer('QTY')->default(1); // UPPERCASE!
-            $table->timestamps();
+            // $table->timestamps();
+            $table->timestamp('CREATED_AT')->nullable();
+            $table->timestamp('UPDATED_AT')->nullable();
+
 
             // Constraint unik biar ga duplikat
-            $table->unique(['ID_USER', 'ID_PRODUK']);
+            $table->unique(['ID_USER', 'ID_PRODUCT']);
 
             // Foreign Key
             $table->foreign('ID_USER')->references('ID')->on('users')->onDelete('cascade');
-            $table->foreign('ID_PRODUK')->references('ID_PRODUK')->on('tb_produk')->onDelete('cascade');
+            $table->foreign('ID_PRODUCT')->references('ID_PRODUCT')->on('product')->onDelete('cascade');
         });
     }
 

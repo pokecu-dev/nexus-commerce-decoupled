@@ -31,6 +31,9 @@ class User extends Authenticatable
     public $incrementing = true;
     protected $keyType = 'int';
 
+    const CREATED_AT = 'CREATED_AT';
+    const UPDATED_AT = 'UPDATED_AT';
+
     protected function casts(): array
     {
         return [

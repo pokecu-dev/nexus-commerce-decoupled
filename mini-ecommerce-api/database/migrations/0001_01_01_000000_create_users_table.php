@@ -21,7 +21,10 @@ return new class extends Migration
             $table->enum('ROLE', ['PEMBELI', 'PENJUAL', 'ADMIN']);
             $table->string('FOTO_USERS', 100)->default('default.jpg');
             $table->enum('STATUS', ['1', '0', 'delete'])->default('1');
-            $table->timestamps();
+            // $table->timestamps();
+            $table->timestamp('CREATED_AT')->nullable();
+            $table->timestamp('UPDATED_AT')->nullable();
+
             $table->string('TOKEN')->nullable();
         });
 

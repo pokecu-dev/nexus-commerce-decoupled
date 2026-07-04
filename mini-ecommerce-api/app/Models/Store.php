@@ -11,7 +11,10 @@ class Store extends Model
     use HasFactory;
 
 
-    protected $table = 'list_toko';
+    protected $table = 'store';
+
+    const CREATED_AT = 'CREATED_AT';
+    const UPDATED_AT = 'UPDATED_AT';
 
     
     protected $primaryKey = 'ID';

@@ -16,11 +16,14 @@ class Keranjang extends Model
         'ID_USER', 'ID_PRODUK', 'QTY'
     ];
 
+    const CREATED_AT = 'CREATED_AT';
+    const UPDATED_AT = 'UPDATED_AT';
+
     protected $with = ['produk']; 
     protected $hidden = ['created_at', 'updated_at']; 
 
     public function produk()
     {
-        return $this->belongsTo(TbProduk::class, 'ID_PRODUK', 'ID_PRODUK');
+        return $this->belongsTo(TBProduct::class, 'ID_PRODUK', 'ID_PRODUK');
     }
 }

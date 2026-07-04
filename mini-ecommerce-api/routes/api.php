@@ -149,7 +149,7 @@ Route::middleware('auth.check')->group(function (){
 
     Route::post('/updatePass',[UpdateAccountController::class,'edit']);
 
-    // Route::get('/viewProduct',)
+    Route::get('/viewProduct',[ProductController::class,'ActiveProduct']);
 
     // admin
     Route::middleware(['role.check:ADMIN'])->group(function(){
@@ -158,7 +158,7 @@ Route::middleware('auth.check')->group(function (){
     
     // penjual
     Route::middleware(['auth.check:PENJUAL'])->group(function(){
-    
+        Route::get('/seller/viewproducts',[ProductController::class,'SellerProduct']);
     });
     
     // pembeli
@@ -166,6 +166,7 @@ Route::middleware('auth.check')->group(function (){
         Route::get('/cart', [CartController::class, 'ShowCart']);
         Route::POST('/AddTocart', [CartController::class,'AddToCart']);
 
+        // Route::get('/')
         // Route::post('/checkout', [OrderController::class, 'checkout']);
     });
 
