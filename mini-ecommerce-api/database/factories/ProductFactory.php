@@ -30,7 +30,7 @@ class ProductFactory extends Factory
                 'Kripik Kaca Pedas', 'Baso Aci Instan', 'Es Kopi Susu Gula Aren', 
                 'Kaos Polos Oversize', 'Earphone Bluetooth TWS', 'Roti Bakar Bandung'
             ]) . ' ' . $this->faker->numberBetween(1, 100),
-            'HARGA'       => (string) $this->faker->numberBetween(5000, 250000), // Disimpan jadi string sesuai migration-mu (15)
+            'HARGA'       => (string) $this->faker->randomElement([2000,2500,3000,3500,5000,10000,15000,20000]), // Disimpan jadi string sesuai migration-mu (15)
             'KATEGORI'    => $this->faker->randomElement(['makanan', 'minuman', 'snack', 'pakaian', 'elektronik', 'umum']),
             'STOCK'        => $this->faker->numberBetween(0, 150),
             'STATUS'      => $this->faker->randomElement(['tersedia', 'habis', 'nonaktif']),

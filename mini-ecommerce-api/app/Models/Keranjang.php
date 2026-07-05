@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\TBProduct;
 
 class Keranjang extends Model
 {
@@ -24,6 +25,6 @@ class Keranjang extends Model
 
     public function produk()
     {
-        return $this->belongsTo(TBProduct::class, 'ID_PRODUK', 'ID_PRODUK');
+        return $this->belongsTo(TBProduct::class, 'ID_PRODUCT', 'ID_PRODUCT');
     }
 }

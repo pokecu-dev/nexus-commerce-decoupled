@@ -10,7 +10,7 @@ class ProfileController extends Controller
 {
     public function profile(Request $request){
 
-        $token = $request->bearerToken('token');
+        $token = $request->bearerToken();
 
         if(!$token){
             return response()->json([

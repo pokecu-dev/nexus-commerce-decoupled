@@ -12,6 +12,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\UpdateAccountController;
 use App\Http\Controllers\API\ProductController;
+use App\Http\Controllers\API\pembeli\OrderController;
 
 use function PHPUnit\Framework\isInt;
 
@@ -167,7 +168,7 @@ Route::middleware('auth.check')->group(function (){
         Route::POST('/AddTocart', [CartController::class,'AddToCart']);
 
         // Route::get('/')
-        // Route::post('/checkout', [OrderController::class, 'checkout']);
+        Route::post('/detailpesanan', [OrderController::class, 'OrdersDetails']);
     });
 
 
