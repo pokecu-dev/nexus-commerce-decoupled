@@ -12,7 +12,7 @@ class ProductController extends Controller
 
     public function AllProduct(){
 
-        $product = DB::table('tb_product')->get();
+        $product = DB::table('product')->get();
 
         if(!$product){
             return response()->json([
@@ -30,7 +30,7 @@ class ProductController extends Controller
     }
 
     public function ActiveProduct() {
-        $product = DB::table('tb_product')->where('STATUS','tersedia')->get();
+        $product = DB::table('product')->where('STATUS','tersedia')->get();
         
         if(!$product){
             return response()->json([
@@ -49,7 +49,7 @@ class ProductController extends Controller
     public function SellerProduct(Request $request) {
        $user = UserController::UserByToken($request->bearerToken());
 
-       $store = DB::table('list_toko')->where('ID_PENJUAL',$user->ID)->first();
+       $store = DB::table('store')->where('ID_PENJUAL',$user->ID)->first();
 
        if(!$store){
         return response()->json([
@@ -58,7 +58,7 @@ class ProductController extends Controller
         ]);
        }
 
-       $product = DB::table('tb_product')->where('ID_TOKO',$store->ID)->get();
+       $product = DB::table('product')->where('ID_TOKO',$store->ID)->get();
 
        if(!$product){
         return response()->json([

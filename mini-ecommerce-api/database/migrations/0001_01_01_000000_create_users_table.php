@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('NAMA_LENGKAP', 150)->nullable();
             $table->string('NO_TLP', 18)->unique()->nullable();
             $table->string('EMAIL', 100)->unique()->nullable();
+            $table->text('ADDRESS')->nullable();
             $table->enum('ROLE', ['PEMBELI', 'PENJUAL', 'ADMIN']);
             $table->string('FOTO_USERS', 100)->default('default.jpg');
             $table->enum('STATUS', ['1', '0', 'delete'])->default('1');

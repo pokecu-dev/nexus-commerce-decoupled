@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('product', function (Blueprint $table) {
-            $table->id('ID_PRODUCT');
+            $table->id('ID');
             $table->unsignedBigInteger('ID_TOKO')->nullable(); // FK ke tabel toko di atas
             $table->string('NAMA_PRODUK', 150);
             $table->string('HARGA', 15);

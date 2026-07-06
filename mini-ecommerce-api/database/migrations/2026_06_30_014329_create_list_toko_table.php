@@ -13,8 +13,9 @@ return new class extends Migration
     {
        Schema::create('store', function (Blueprint $table) {
             $table->id('ID');
-            $table->string('NAMA_TOKO', 100);
-            $table->string('FOTO_TOKO', 255)->default('default_toko.png');
+            $table->string('STORE_NAME', 100);
+            $table->string('STORE_PHOTO', 255)->default('default_toko.png');
+            $table->text('PAYMENT_OPTS'); 
             $table->string('QRIS', 250)->nullable();
             $table->unsignedBigInteger('ID_PENJUAL')->nullable(); // Menghubungkan 1 toko ke 1 akun penjual
             $table->enum('STATUS', ['1', '0'])->default('1');

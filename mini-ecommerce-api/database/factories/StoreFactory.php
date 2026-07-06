@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Model>
+ * @extends Factory<Store>
  */
 class StoreFactory extends Factory
 {
@@ -34,8 +34,10 @@ class StoreFactory extends Factory
 
 
         return [
-            'NAMA_TOKO'  => $this->faker->company() . ' Official',
-            'FOTO_TOKO'  => 'toko-' . $this->faker->numberBetween(1, 3) . '.png',
+            'STORE_NAME'  => $this->faker->company() . ' Official',
+            'STORE_PHOTO'  => 'toko-' . $this->faker->numberBetween(1, 3) . '.png',
+            'PAYMENT_OPTS' => json_encode($this->faker->randomElements(['cod', 'dana'], $this->faker->numberBetween(1, 2))),
+            // $table->text('payment_opts')->default('["cod"]'); 
             'QRIS'       => 'qris_dummy_' . $this->faker->uuid() . '.png',
             'ID_PENJUAL' => $penjualId, // Pasti terisi ID User yang ber-role penjual
             'STATUS'     => $this->faker->randomElement(['1', '0']),

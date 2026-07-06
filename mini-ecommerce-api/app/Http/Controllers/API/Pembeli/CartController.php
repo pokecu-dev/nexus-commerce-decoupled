@@ -25,7 +25,7 @@ class CartController extends Controller
         }
 
         $user = DB::table('users')->where('TOKEN',$token)->first();
-        $product = DB::table('tb_product')->where('ID_PRODUCT',$idProduct)->first();
+        $product = DB::table('product')->where('ID',$idProduct)->first();
         
         if(!$product){
             return response()->json([

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('keranjang', function (Blueprint $table) {
-            $table->id('ID_KERANJANG');
+            $table->id('ID');
             $table->unsignedBigInteger('ID_USER'); // UPPERCASE!
             $table->unsignedBigInteger('ID_PRODUCT'); // UPPERCASE!
             $table->integer('QTY')->default(1); // UPPERCASE!
@@ -26,7 +26,7 @@ return new class extends Migration
 
             // Foreign Key
             $table->foreign('ID_USER')->references('ID')->on('users')->onDelete('cascade');
-            $table->foreign('ID_PRODUCT')->references('ID_PRODUCT')->on('product')->onDelete('cascade');
+            $table->foreign('ID_PRODUCT')->references('ID')->on('product')->onDelete('cascade');
         });
     }
 
