@@ -153,7 +153,7 @@ Route::middleware('auth.check')->group(function (){
     Route::get('/viewProduct',[ProductController::class,'ActiveProduct']);
 
     // admin
-    Route::middleware(['role.check:ADMIN'])->group(function(){
+    Route::middleware(['auth.check:ADMIN'])->group(function(){
 
     });
     
@@ -168,7 +168,8 @@ Route::middleware('auth.check')->group(function (){
         Route::POST('/AddTocart', [CartController::class,'AddToCart']);
 
         // Route::get('/')
-        Route::post('/detailpesanan', [OrderController::class, 'OrdersDetails']);
+        Route::get('/detailpesanan', [OrderController::class, 'OrdersDetails']);
+        Route::post('/checkout',[OrderController::class,'checkout']);
     });
 
 
