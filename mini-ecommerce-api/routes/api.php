@@ -12,7 +12,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\UpdateAccountController;
 use App\Http\Controllers\API\ProductController;
-use App\Http\Controllers\API\pembeli\OrderController;
+use App\Http\Controllers\API\Pembeli\OrderController;
 
 use function PHPUnit\Framework\isInt;
 
@@ -170,6 +170,7 @@ Route::middleware('auth.check')->group(function (){
         // Route::get('/')
         Route::get('/detailpesanan', [OrderController::class, 'OrdersDetails']);
         Route::post('/checkout',[OrderController::class,'checkout']);
+        Route::patch('/cancelorders/{id}',[OrderController::class,'CancelOrders']);
     });
 
 

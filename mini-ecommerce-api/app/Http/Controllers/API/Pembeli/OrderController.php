@@ -220,6 +220,35 @@ class OrderController extends Controller
 
     }
 
+    public function CancelOrders(Request $request, $id){
+        $user = UserController::UserByToken($request->bearerToken());
+        if(!$id){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'id kosong'
+            ]);
+        }
+        $order = DB::table('orders')->where('ID',$id)->where('USER_ID',$user->ID)->update([
+            'STATUS' => 'DIBATALKAN'
+        ]);
+        if(!$order){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'data tidak ditemukan'
+            ]);
+        }
+
+        // $order->STATUS = 'DIBATALKAN';
+
+
+        return response()->json([
+            'status' => 'testing',
+            'data' => $id,
+            'dataD' => $order
+        ]);
+
+    }
+
     public function MyOrders(Request $request,$id = null,$status = null){
         
     }
