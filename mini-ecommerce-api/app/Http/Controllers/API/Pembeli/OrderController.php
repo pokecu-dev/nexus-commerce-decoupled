@@ -250,6 +250,39 @@ class OrderController extends Controller
     }
 
     public function MyOrders(Request $request,$id = null,$status = null){
-        
+        $user = UserController::UserByToken($request->bearerToken());
+        $request->validate([
+            'status' => 'nullable|in:pending,processing,completed,cancelled'
+        ]);
+        $status = ctype_upper($request->input('status') ?? $request->query('status'));
+        $orders = DB::table('orders')
+            ->join('orders_details', 'orders.ID', '=', 'orders_details.ORDER_ID')
+            ->select(
+                'orders.ID as ORDER_ID',
+                'orders.ORDER_CODE',
+                'orders.PAYMENT_METHOD',
+                'orders.TOTAL_PRICE',
+                'orders.STATUS',
+                'orders.SHIPPING_ADDRESS',
+                'orders.NOTES',
+                'orders.CREATED_AT as ORDER_DATE',
+
+                // Kolom dari tabel orders_details
+                'orders_details.ID as DETAIL_ID',
+                'orders_details.PRODUCT_ID',
+                'orders_details.PRODUCT_NAME',
+                'orders_details.PRICE',
+                'orders_details.QTY',
+                'orders_details.SUBTOTAL'
+            )
+            ->where('orders.USER_ID', $user->ID)
+            
+            ->when($status, function ($query, $status) {
+                return $query->where('orders.STATUS', $status);
+            })
+            ->orderBy('orders.CREATED_AT', 'desc')
+            ->paginate(10);
+         
+        return response()->json($orders);
     }
 }

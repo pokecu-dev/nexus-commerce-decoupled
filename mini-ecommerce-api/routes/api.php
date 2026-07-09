@@ -167,7 +167,7 @@ Route::middleware('auth.check')->group(function (){
         Route::get('/cart', [CartController::class, 'ShowCart']);
         Route::POST('/AddTocart', [CartController::class,'AddToCart']);
 
-        // Route::get('/')
+        Route::get('/myorders', [OrderController::class, 'MyOrders']);
         Route::get('/detailpesanan', [OrderController::class, 'OrdersDetails']);
         Route::post('/checkout',[OrderController::class,'checkout']);
         Route::patch('/cancelorders/{id}',[OrderController::class,'CancelOrders']);
