@@ -31,9 +31,5 @@ class UpdateAccountController extends Controller
             'UPDATED_AT' => now()
         ]);
 
-        
-        
-
-
     }   
 }

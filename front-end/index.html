@@ -173,6 +173,8 @@
             body: JSON.stringify(dataJson),
           });
 
+          console.log('tes')
+
           const data = await respon.json();
           if (data.status === 'success') {
             localStorage.setItem('smlvl', data.data);

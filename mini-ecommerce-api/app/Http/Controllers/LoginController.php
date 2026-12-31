@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
+use App\Http\Controllers\UserController;
+
 use PHPUnit\Logging\OpenTestReporting\Status;
 
 class LoginController extends Controller
@@ -15,6 +17,12 @@ class LoginController extends Controller
     public function login(Request $request){
         $username = $request->input('username');
         $password = $request->input('password');
+        if(!$username || !$password){
+            return response()->json([
+                'status' => 'error',
+                'message' => 'informasi tidak lengkap'
+            ]);
+        }
 
 
         $users = DB::table('users')->where('USERNAME',$username)->orWhere('EMAIL',$username)->first();
@@ -59,7 +67,13 @@ class LoginController extends Controller
         else{
             return response()->json([
                 'status' => 'error',
-                'message' => 'informasi login salah!'
+                'message' => 'informasi login salah! ',
+                'debug' => [
+                    'username' => $username,
+                    'password' => $password,
+                    'user' => $users,
+                    'ip' => $request->ip()
+                ]
             ]);
         }
     }
@@ -118,8 +132,18 @@ class LoginController extends Controller
         $nama_lengkap = $request->input('nama_lengkap');
         $email = $request->input('email');
         $password = Hash::make($request->input('password'));
-        $role = $request->input('role','PEMBELI');
+        $role = 'PEMBELI';
         $no_tlp = $request->input('no_tlp');
+
+        $token = $request->bearerToken() ?? null;
+
+        if($token){
+
+            $user = UserController::UserByToken($request->bearerToken()) ?? null;
+            if($user && $user->ROLE === 'ADMIN'){
+                $role = $request->input('role');
+            }
+        }
 
         // insert
 

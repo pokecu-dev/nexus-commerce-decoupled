@@ -13,6 +13,9 @@ use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\UpdateAccountController;
 use App\Http\Controllers\API\ProductController;
 use App\Http\Controllers\API\Pembeli\OrderController;
+use App\Http\Controllers\API\penjual\AddProductController;
+
+// use App\Http\Controllers\penjual\AddProductController as PenjualAddProductController;
 
 use function PHPUnit\Framework\isInt;
 
@@ -160,6 +163,9 @@ Route::middleware('auth.check')->group(function (){
     // penjual
     Route::middleware(['auth.check:PENJUAL'])->group(function(){
         Route::get('/seller/viewproducts',[ProductController::class,'SellerProduct']);
+        Route::post('/seller/addproduct',[AddProductController::class, 'addproduct']);
+
+
     });
     
     // pembeli

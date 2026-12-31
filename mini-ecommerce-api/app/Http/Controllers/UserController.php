@@ -21,6 +21,8 @@ class UserController extends Controller
 
     public static function UserByToken(string $token) {
 
+        if(!$token) return null;
+
         $user = DB::table('users')->where('TOKEN',$token)->first();
 
         if(!$user){

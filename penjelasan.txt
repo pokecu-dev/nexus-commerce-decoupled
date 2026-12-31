@@ -1,0 +1,256 @@
+PENJELASAN REPOSITORI NEXUS COMMERCE
+Analisis statis atas isi repository saat ini; bukan hasil uji runtime.
+
+1. Project Overview
+
+Nexus Commerce adalah prototipe toko online berbahasa Indonesia dengan direktori frontend statis dan aplikasi backend Laravel di subdirektori. Fitur backend yang tampak dimaksudkan mencakup login/registrasi, katalog, profil, keranjang, checkout, pesanan, dan operasi penjual. Implementasi aktual masih parsial: beberapa endpoint berkontrak tidak konsisten dengan skema, halaman frontend umumnya placeholder, dan sejumlah alur belum memiliki caller frontend.
+
+Status klaim dalam dokumen ini: “terimplementasi” berarti jalur kode ditemukan; tidak menyatakan telah berjalan. “Parsial” berarti handler ada tetapi perilaku/kontak/datanya tidak selesai atau tidak konsisten. “Dokumentasi saja” adalah klaim panduan yang tidak didukung route/kode aktif. Database aktual, migrasi yang pernah dijalankan, konfigurasi .env lokal, dan deployment tidak diperiksa.
+
+2. Repository Structure
+
+- README.md, LARAVEL_GUIDE.md: panduan root. Beberapa petunjuk berbeda dari implementasi.
+- front-end/: HTML statis, CSS inline, JavaScript inline dan aset JS bersama.
+  - index.html: login.
+  - user.html dan tes.html: halaman demonstrasi katalog/user.
+  - dashboards/admin, pembeli, penjual: dashboard tipis; halaman profil penjual.
+  - assets/js: auth guard, logout, placeholder basicCheck; assets/js/node_modules adalah dependensi vendored, bukan kode aplikasi.
+  - assets/js/scratch: berkas token_sigma dan smlvl; tidak diperlukan untuk penjelasan fitur.
+- mini-ecommerce-api/: proyek Laravel, dengan app/, routes/, database/, config/, bootstrap/, public/, resources/, tests/, manifest Composer/npm, Docker Compose.
+- mini-ecommerce-api/vendor tidak ditemukan dalam inventaris file yang terlihat; artefak generated/cache hanya .gitignore di storage dan bootstrap/cache.
+- Tidak ditemukan AGENTS.md dalam inventaris yang diperiksa.
+- Status git awal menunjukkan banyak file repository telah dimodifikasi dan ada file/controller/test baru sebelum pekerjaan ini. Isi saat ini dianalisis apa adanya; file lain tidak disentuh.
+
+3. Technology Stack
+
+- Frontend: HTML, CSS, JavaScript browser tanpa framework aplikasi; Fetch API; localStorage. Tailwind CSS v4 browser CDN hanya pada front-end/user.html. Dokumentasi root menyebut Tailwind v4 secara umum, tetapi dashboard sebagian besar memakai CSS inline.
+- Backend: PHP ^8.3 dan Laravel ^13.8 menurut mini-ecommerce-api/composer.json. Laravel Sanctum ^4.0 terpasang dan Tinker; framework Laravel aktif melalui entrypoint public/index.php dan routes/api.php.
+- DB: konfigurasi Laravel mendukung SQLite (default pada .env.example) dan MySQL/MariaDB/PostgreSQL/SQL Server. compose.yaml menyediakan MySQL 8.4. Repository tidak membuktikan DB aktif atau migrasi sukses.
+- Build: Vite 8, Laravel Vite plugin 3, Tailwind v4 Vite plugin. Ini untuk resource backend resources/css/app.css dan resources/js/app.js, bukan frontend statis. Build tidak dijalankan.
+- Uji: PHPUnit ^12.5, Laravel test runner; Faker, Mockery, Sail, Pint, Collision terdeklarasi. Tidak terbukti seluruh paket terpasang.
+- Frontend assets/js/package.json mendeklarasikan node-localstorage, yang tidak tampak digunakan browser.
+- Tidak ditemukan Axios atau framework UI frontend.
+
+4. Application Architecture
+
+Frontend/backend dipisahkan secara direktori dan frontend memakai URL absolut http://localhost/api/...; deployment terpisah belum dapat dipastikan. Tidak ada proxy atau konfigurasi API base URL bersama. Browser mengirim JSON atau header Bearer pada sebagian request. Frontend statis perlu dilayani web server/Live Server; backend menerima request melalui Laravel public/index.php. Bootstrap memasang routes/api.php (prefix /api otomatis), routes/web.php, console dan health /up. Handler umumnya memakai DB facade, bukan Eloquent, walaupun model tersedia.
+
+Diagram arsitektur berdasarkan kode:
+
+Browser (front-end/*.html, Fetch, localStorage)
+       | HTTP ke http://localhost/api/* (origin/CORS runtime perlu dicek)
+       v
+Laravel public/index.php -> bootstrap/app.php -> routes/api.php
+       | middleware auth.check -> CheckToken (rute terlindungi)
+       v
+Controllers -> DB facade / tabel SQL
+       |
+       v
+Database yang ditentukan oleh DB_CONNECTION; contoh Compose MySQL opsional
+
+Request representatif: pada submit front-end/index.html, browser membentuk object dari FormData (username, password), POST JSON ke /api/login. LoginController mencari USERNAME atau EMAIL, membandingkan password via Hash::check, lalu mengembalikan status/token/role numerik. JS menyimpan token_sigma dan smlvl di localStorage lalu reload. auth-guard membaca keduanya, POST JSON token dan role ke /api/verify-token, lalu mengarahkan berdasar role. Ini bukan integrasi yang terverifikasi: URL localhost, keberhasilan CORS, dan kecocokan nama route/response belum diuji.
+
+5. Frontend Analysis
+
+- front-end/index.html: form login. Tombol dinonaktifkan selama request; pesan status memakai textContent. Penanganan JSON mengasumsikan response JSON; error jaringan ditampilkan. HTTP status tidak diperiksa sebelum parse. Tidak ada form registrasi.
+- assets/js/auth-guard.js: berjalan di halaman login dan dashboard terkait. Membaca token_sigma/smlvl. Jika dashboard dan kredensial kosong, mencoba mengarahkan. Mengirim POST /api/verify-token dengan {token,r}; saat success merutekan menurut role. Saat gagal menghapus seluruh localStorage dan reload. Jika jaringan gagal hanya console.log, sehingga guard tidak menyelesaikan navigasi.
+- dashboards/pembeli/index.html dan dashboards/penjual/index.html: teks/button logout; penjual punya tautan profile. dashboards/admin/index.html tidak memuat auth-guard. Endpoint check middleware pada API tetap menjadi kontrol server terpisah.
+- logout.js: logout() hanya menghapus localStorage (logout lokal). logoutFromAllDevices() mengirim POST /api/logout dengan Bearer, tetapi pada respons sukses tidak menghapus token lokal; hanya reload. Catch menjalankan logout lokal.
+- dashboards/penjual/profile.html: GET /api/profile dengan Bearer, parse lalu console.log saja. Elemen dicari dengan id info, sedangkan markup memberi class info; hasil tidak dirender.
+- user.html: GET /api/users, lalu menampilkan data lewat template string ke innerHTML. Route aktif /api/users tidak ditemukan; selain itu interpolasi data ke HTML memberi risiko XSS jika route kelak menyediakan konten tak tepercaya. Variabel status pada jalur error tidak didefinisikan.
+- tes.html: GET /api/produk, sedangkan route katalog yang terlihat adalah /api/ViewAllProduct dan /api/viewProduct. Respons yang diharapkan {status,data}, lalu produk.nama/harga/id; struktur tabel aktual memakai nama kolom uppercase. Caller ini kemungkinan tidak cocok.
+- dashboard admin/pembeli/penjual tidak memuat alur katalog, cart, checkout atau orders; tidak ditemukan Fetch caller untuk route tersebut.
+- Semua URL frontend yang terpakai ditulis sebagai localhost, sehingga tidak portabel dan dapat memicu mixed-content/CORS tergantung hosting.
+
+6. Backend Analysis
+
+- LoginController: login tanpa validator formal; input kosong mengembalikan JSON error dengan status HTTP default 200. Pencarian via query builder; password diverifikasi dengan Hash::check. Token acak 16 byte hex disimpan langsung dalam users.TOKEN; login yang sudah bertoken mengembalikan token lama. Register memvalidasi email, username, dan no_tlp (format regex), lalu uniqueness; password di-hash, role default PEMBELI, dan role request diterima jika bearer cocok dengan admin. Nama lengkap/password tidak diberi aturan required secara eksplisit pada validator.
+- Middleware alias auth.check terdaftar di bootstrap/app.php. CheckToken mengambil token dari Authorization atau input token, menyingkirkan awalan Bearer, memeriksa kolom TOKEN dan jika parameter role ada mengizinkan ADMIN atau role yang diminta. Bukan Laravel Sanctum authentication; tabel personal_access_tokens dan trait HasApiTokens ada tetapi tidak dipakai oleh route/controller yang diperiksa.
+- ProductController memakai tabel `product`; metode melihat semua, status tersedia, dan produk toko penjual. Nama tabel/kolom perlu dibandingkan dengan migration (lihat bagian 9). Admin route group ada tetapi kosong.
+- CartController memeriksa product/qty dan menambah/menggabungkan baris keranjang. ShowCart hanya mengambil first(), bukan semua baris. Belum ada penghapusan/update cart dan AddToCart memeriksa qty input terhadap stok per item sebelum menambah qty keranjang yang sudah ada.
+- OrderController menghitung item, total, toko dari item_list yang dikirim klien. Checkout menulis order dan detail secara berurutan tanpa transaksi; tidak mengurangi stok atau mengosongkan cart. Validasi request minim. Status enum skema dan status handler tidak selaras.
+- AddProductController melakukan validasi wildcard required dan membaca sejumlah input, tetapi tidak membuat data; respons status `tes`. EditController tidak diroute dan kosong. UpdateAccountController melakukan hash dan update tetapi tidak mengembalikan response eksplisit.
+- UserController::index tidak terhubung ke route yang aktif. Controller mengembalikan semua kolom jika dipanggil; method UserByToken helper internal dipakai beberapa controller.
+- Product/model Eloquent ada tetapi banyak operasi berjalan melalui DB facade sehingga definisi fillable/relasi tidak selalu berlaku.
+
+7. API Endpoint Inventory
+
+Prefix semua rute di routes/api.php adalah /api. Tidak ada route name atau validasi FormRequest khusus. Middleware umum Laravel tetap berlaku; hanya auth.check disebut di bawah. Response error beragam, banyak yang HTTP 200 secara implisit.
+
+Metode | URL | Handler | Middleware | Request dan efek/response
+POST | /api/login | LoginController@login | Tidak ada auth | JSON username, password. Respons {status,message,token,data:roleNumerik}; login sukses menyimpan/menggunakan kembali token. Kredensial salah mengembalikan debug berisi input username/password dan record user (lihat keamanan). Status umumnya 200.
+POST | /api/register | LoginController@register | Tidak ada auth; token admin opsional di body header | email, username, no_tlp; mengambil nama_lengkap/password; role publik selalu PEMBELI kecuali bearer admin. Format/duplikat 400; sukses {status,message,data:{username,role}} dan insert users.
+POST | /api/logout | closure di api.php | Tidak ada middleware | Bearer wajib. Mencari users.TOKEN lalu null-kan token; 401 jika kosong, 404 jika tak dikenal, sukses mengembalikan username dan field db_token yang telah null. Catch mengembalikan exception text dan status default.
+POST | /api/verify-token | closure di api.php | Tidak ada middleware | JSON {token,r}; r harus kode role 96/59/3. Mencari token, cocokkan role, balas status/data role (401 untuk invalid role/token; mismatch umumnya 200). Tanpa expiry.
+GET | /api/ViewAllProduct | ProductController@AllProduct | Publik | Tanpa input; SELECT semua product; {status,message,data}. Frontend tes.html tidak memakai URL ini.
+GET | /api/profile | ProfileController@profile | auth.check | Bearer diterima middleware dan handler; sukses mengembalikan id/usn/nama lengkap/no_tlp/email. Token hilang/tidak valid 401.
+POST | /api/updatePass | UpdateAccountController@edit | auth.check | Bearer dari middleware, body password. Hash password dan update berdasarkan token. Jika kosong JSON error 200; sukses tidak mengembalikan response eksplisit. Frontend caller tidak ditemukan.
+GET | /api/viewProduct | ProductController@ActiveProduct | auth.check (semua role login) | Tanpa input; product STATUS tersedia; {status,message,data}. Frontend caller tak ditemukan. Empty Collection truthy, sehingga pemeriksaan !$product tidak menandakan tidak ada hasil.
+GET | /api/seller/viewproducts | ProductController@SellerProduct | auth.check:PENJUAL | Bearer via middleware; cari toko menurut user, lalu product toko. JSON status/message/data atau error. Admin dilewati pengecekan role di middleware. Tidak ada caller.
+POST | /api/seller/addproduct | AddProductController@addproduct | auth.check:PENJUAL | Validasi setiap input wajib secara wildcard; membaca id, store_id, product, price, catogory, stock, image. Tidak ada insert; {status:tes}. Tidak ada caller.
+GET | /api/cart | CartController@ShowCart | auth.check:PEMBELI | Bearer; mencari baris keranjang pertama user. JSON berisi satu baris atau error “keranjang kosonk”. Tidak ada caller.
+POST | /api/AddTocart | CartController@AddToCart | auth.check:PEMBELI | Bearer; body id_product, qty. Validasi dasar qty; cek product/stok, update qty atau insert. Beberapa respons error/sukses memakai HTTP 200; tidak ada caller.
+GET | /api/myorders | OrderController@MyOrders | auth.check:PEMBELI | status query/body opsional, validasi daftar status lowercase; join orders/details, paginate 10. Filter status diproses dengan ctype_upper sehingga menghasilkan boolean bukan string status; likely filter tidak cocok. Response pagination Laravel.
+GET | /api/detailpesanan | OrderController@OrdersDetails | auth.check:PEMBELI | Mengharapkan item_list tetapi method route GET; data checkout preview. Mengembalikan store, payment options, total, items; error tanpa kode konsisten. Tidak ada caller.
+POST | /api/checkout | OrderController@checkout | auth.check:PEMBELI | item_list [{id,qty}], optional shipping, notes, payment. Harga/item/toko dihitung dari produk di DB. Insert order dan detail, status `pending`; respons status `tes`. Enum migration memakai uppercase status. Tidak ada transaksi/caller.
+PATCH | /api/cancelorders/{id} | OrderController@CancelOrders | auth.check:PEMBELI | ID path; hanya update order milik user ke `DIBATALKAN`; tidak periksa status awal; respons status `testing`. Tidak ada caller.
+
+Tidak ditemukan route /api/users, /api/produk, route edit produk, route admin, atau auth:sanctum aktif. routes/web.php mendaftarkan GET / untuk welcome Blade dan Laravel auth links; bukan API. Endpoint health /up dikonfigurasi framework.
+
+8. Frontend-to-Backend Data Flow
+
+Interaksi aktif yang ditemukan: login (JSON username/password), auth guard (JSON token/r), logout lintas server (Authorization Bearer), profil (GET Bearer), demo user (/api/users), demo produk (/api/produk). Caller demo user/produk tidak sejalan dengan routes/api.php. Tak ada caller checkout/cart/pesanan/penjual. Tidak ada shared API client, konfigurasi credentials, refresh token, timeout, atau retry. Fetch default tidak mengirim cookie lintas origin; token berada di localStorage.
+
+Perbedaan penting: guard mengharapkan `data` role string seperti ADMIN, sedangkan login menyimpan role numerik dan verify-token membalas string; ini sesuai setelah verify tetapi route error redirect relatif belum dijamin. login memeriksa `status` body, bukan HTTP code. profile mengharapkan struktur data tapi tidak menampilkan. Product UI meminta lowercase `nama/harga/id`, sedangkan skema/handler menghasilkan nama kolom SQL uppercase. Cart add mengharapkan ID product dengan nama ID berbeda pada tabel migration/controller.
+
+9. Database Schema and Relationships
+
+Berikut adalah deklarasi migration saja, bukan keadaan DB yang sudah berjalan. Kolom PK utama menggunakan ID.
+
+- users: ID bigint PK; USERNAME varchar(100) unique; PASS varchar(100); NAMA_LENGKAP varchar(150) nullable; NO_TLP varchar(18) unique nullable; EMAIL varchar(100) unique nullable; ADDRESS text nullable; ROLE enum PEMBELI/PENJUAL/ADMIN; FOTO_USERS varchar(100) default; STATUS enum 1/0/delete default 1; CREATED_AT, UPDATED_AT nullable; TOKEN varchar nullable. Migration juga membentuk password_reset_tokens dan sessions.
+- store: ID PK; STORE_NAME varchar(100); STORE_PHOTO varchar(255) default; PAYMENT_OPTS text; QRIS varchar(250) nullable; ID_PENJUAL bigint nullable; STATUS enum 1/0; timestamps custom. FK ke users.ID dengan on delete set null.
+- product: ID PK; ID_TOKO bigint nullable FK store.ID cascade; NAMA_PRODUK varchar(150); HARGA varchar(15); KATEGORI enum kategori; STOCK integer default 0; STATUS enum tersedia/habis/nonaktif; FOTO_PRODUK nullable; DESK text nullable; RATING decimal(2,1) nullable; custom timestamps.
+- keranjang: ID PK; ID_USER bigint FK users.ID cascade; ID_PRODUCT bigint FK product.ID cascade; QTY integer default 1; timestamps; unique(ID_USER,ID_PRODUCT).
+- orders: ID PK; ORDER_CODE varchar(50); USER_ID FK users.ID; STORE_ID FK store.ID; PAYMENT_METHOD enum COD/TF; TOTAL_PRICE unsigned bigint; STATUS enum PENDING/DIKEMAS/DIKIRIM/DIBATALKAN/SELESAI; SHIPPING_ADDRESS, NOTES text; timestamps.
+- orders_details: ID PK; ORDER_ID FK orders.ID; PRODUCT_ID FK product.ID; PRODUCT_NAME varchar; PRICE, SUBTOTAL unsigned bigint; QTY integer; timestamps.
+- categories: id PK, name string, timestamps. Belum ditemukan relasi ke product.
+- personal_access_tokens: migration Sanctum standard, tidak dipakai route auth yang diperiksa.
+- cache/cache_locks, jobs/job_batches/failed_jobs: infrastruktur framework.
+- password_reset_tokens dan sessions: dibuat migration users.
+
+ER ringkas:
+users 1--N keranjang; product 1--N keranjang
+users 1--N orders; store 1--N orders
+store 1--N product
+orders 1--N orders_details; product 1--N orders_details
+users 1--0..N store melalui ID_PENJUAL (skema tidak membatasi satu store per penjual).
+
+Catatan konsistensi: controller/model merujuk product.ID_PRODUCT pada beberapa lokasi, migration PK product adalah ID. Cart model menggunakan ID_KERANJANG/ID_PRODUK tetapi migration memakai ID/ID_PRODUCT. TBProduct fillable memakai STOCK? model menampilkan STOK, sedangkan migration STOCK. CartController memeriksa STOK. MyOrders memfilter status lowercase sedangkan enum uppercase. cancel update ke DIBATALKAN, valid, tetapi code di lain jalur pakai pending lowercase. Checkout payment user harus cocok COD/TF, tetapi tanpa validasi khusus. orders migration down() kosong. Seeder/factory belum dianggap bukti database berhasil.
+
+Seeder DatabaseSeeder memanggil Userseeder, StoreSeeder, ProductSeeder; StoreSeeder meminta 10 store factory dan ProductSeeder 30 produk. Userseeder mempunyai data pribadi dan password campuran plain/hash; nilai tidak disalin di dokumen ini. StoreFactory mencari user role PENJUAL, fallback factory memakai key PENJUAL yang tampak tidak sesuai atribut ROLE. UserFactory menggunakan skema bawaan lowercase name/email/password yang tidak cocok tabel custom. Seeder berpotensi gagal; tidak dijalankan.
+
+10. Feature and Business Logic Inventory
+
+- Login: implemented parsial; lookup username/email, hash-check, token statis per user sampai logout. Tidak ada expiry/revocation selain logout.
+- Registrasi pembeli: handler terimplementasi dengan validasi format dan uniqueness terpilah; tidak ada frontend registrasi. Password diwajibkan? tidak pada validator; Hash::make input yang hilang perlu konfirmasi runtime.
+- Role frontend: guard memverifikasi token + kode role. Authorization API mengandalkan middleware, bukan guard frontend.
+- Katalog: dua endpoint read. Route publik ViewAllProduct mengambil semua produk; viewProduct butuh login dan memfilter tersedia. Produk dibaca dari tabel SQL; frontend caller memakai path/struktur yang berbeda.
+- Profil: API membaca data user berdasarkan token; UI belum merender.
+- Keranjang: insert/increment dasar; tak ada hapus, ubah qty, atau caller. Stock check tidak konsisten dan hanya membandingkan qty permintaan sebelum penambahan.
+- Checkout/order: helper menghitung total dari harga DB dan memastikan satu toko (berdasarkan product IDs yang ditemukan). Checkout mencatat order dan snapshots detail. Tidak ada transaksi, validasi jumlah/stok/payment, pengurangan stok, pengosongan cart, atau caller.
+- Pembatalan: user hanya dapat memperbarui order miliknya; status existing tidak dibatasi.
+- Seller: daftar produk toko ada; add product stub, edit kosong/tidak diroute; tidak ada workflow pengelolaan toko lengkap.
+- Admin: route group kosong; registrasi menerima role yang dikirim pemegang token admin tanpa whitelist/validasi enum di handler sehingga DB menjadi batas akhir.
+- Dokumentasi menyinggung endpoint /api/users dan reset database, tetapi route users tidak aktif; perintah migrate:fresh bersifat destruktif dan tidak dijalankan.
+
+11. Authentication and Authorization
+
+Autentikasi kustom: token random_bytes(16) -> hex, disimpan plaintext di kolom users.TOKEN, diterima sebagai Bearer. Token tidak memiliki expiry atau rotasi otomatis; login mengembalikan token yang sudah ada. logout satu token per user karena kolom tunggal. Verify-token menerima token dan kode role dari body; cocokkan dengan DB. CheckToken middleware mengautentikasi dan dapat mensyaratkan role; ADMIN bypass role check. Route cart/orders memerlukan PEMBELI; seller routes PENJUAL; profile/updatePass butuh token. Admin group kosong.
+
+Sanctum dikonfigurasi/terpasang tetapi tidak dipakai pada alur ini. CSRF Laravel biasanya tidak berlaku pada API stateless, namun CORS/cross-origin policy tidak tampak dikonfigurasi; browser success belum diketahui. Tidak ada policy/gates/rate limiter yang didaftarkan secara eksplisit pada route yang ditinjau. Frontend route guard bukan security boundary.
+
+12. Security Findings
+
+Temuan statis, tidak diuji eksploitasi runtime:
+
+- HIGH — kredensial bocor pada response login gagal. LoginController@login memasukkan password mentah, username, IP, dan record user ke `debug`. Caller publik dapat memperoleh data sensitif; record bisa termasuk hash/token. Mitigasi: hapus debug detail, response generik dan logging server yang disaring.
+- HIGH — token disimpan plaintext di users.TOKEN dan satu token per user tanpa expiry. Kebocoran DB memberi token yang dapat dipakai langsung; tidak ada pemisahan token Sanctum. Mitigasi: gunakan hash token, expiry/rotasi/revokasi, penyimpanan khusus token dan transport HTTPS.
+- HIGH — nilai kredensial/token/data pribadi hard-coded pada Userseeder.php (termasuk contoh plain password dan token). Jika seeder dijalankan atau file dibagikan, akun/data uji dapat terbuka. Mitigasi: keluarkan nilai rahasia/PII, gunakan data sintetik dan hash; rotasi kredensial bila pernah dipakai. Nilai tidak direproduksi di sini.
+- MEDIUM — frontend menyimpan token di localStorage; XSS dapat mencuri token dan tidak ada expiry. Mitigasi: cookie aman HttpOnly/SameSite dengan CSRF yang sesuai, atau strategi token yang dibatasi dan CSP.
+- MEDIUM — data frontend user/produk masuk innerHTML melalui template literal (user.html, tes.html). Jika endpoint memberi konten tak tepercaya, stored/reflected XSS mungkin terjadi; saat ini path API tidak cocok. Mitigasi: textContent/createElement atau sanitasi teruji.
+- MEDIUM — endpoint /api/verify-token publik mempercayai role dari request, tetapi hanya memberi jawaban apakah token cocok dengan role; bukan middleware. Risiko enumeration/abuse dapat dikurangi dengan token auth standar dan rate limit.
+- MEDIUM — register memberi role request kepada token admin tanpa allowlist; nilai tidak valid dapat menyebabkan error DB, sedangkan perubahan role tidak divalidasi pada controller. Mitigasi: role whitelist, validasi dan audit otorisasi eksplisit.
+- MEDIUM — checkout tidak memvalidasi item_list/qty/payment, tidak memakai transaksi dan menerima harga kuantitas dari id + qty; harga diambil DB sehingga tidak menerima harga langsung, tetapi stok/kuantitas negatif, metode pembayaran dan konsistensi insert belum dijaga. Mitigasi: FormRequest, constraints, transaksi dan pemeriksaan stok/produk.
+- MEDIUM — logout mengembalikan token yang dicabut pada respons dan user identifier; response cukup untuk informasi sensitif. Hapus token dari payload.
+- LOW/MEDIUM — AddToCart, show cart, detail order mengasumsikan user terisi; validator middleware seharusnya mencegah token invalid, tetapi kegagalan middleware kadang tanpa kode 401 dan error standar. Pengujian runtime diperlukan.
+- LOW — halaman admin tidak mengimpor auth-guard; API tetap melindungi route dengan middleware tetapi halaman admin statis dapat dilihat siapa pun. Jangan tempatkan data sensitif di halaman statis.
+- INFO — hanya URL HTTP localhost yang dikonfigurasi frontend; jika dipakai produksi tanpa HTTPS konfigurasi, token bisa berisiko. Deployment belum diketahui.
+- INFO — tidak ditemukan CORS config file atau konfigurasi rate limiting eksplisit pada route; middleware default Laravel dan kebijakan server perlu diperiksa saat runtime/deployment.
+
+Tidak ada klaim eksploitabilitas runtime. Kode memakai query builder parameterized untuk input ID/username yang diperiksa; tidak ditemukan interpolasi SQL mentah pada jalur yang ditinjau. Temuan XSS adalah potensi berbasis penggunaan innerHTML.
+
+13. Configuration and Environment Variables
+
+mini-ecommerce-api/.env.example: APP_NAME, APP_ENV, APP_KEY, APP_DEBUG, APP_URL; DB_CONNECTION (default contoh sqlite), DB_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD, DB_SOCKET, DB_CHARSET, DB_COLLATION; DB_FOREIGN_KEYS; SESSION_DRIVER/LIFETIME/ENCRYPT/PATH/DOMAIN/SECURE_COOKIE/HTTP_ONLY/SAME_SITE and related; CACHE_STORE, CACHE_PREFIX; QUEUE_CONNECTION; LOG_CHANNEL/STACK/LEVEL; BCRYPT_ROUNDS; MAIL_*; REDIS_*; AWS_*; VITE_APP_NAME. config files may reference additional variables, see config/database.php, auth.php, session.php, cache.php, queue.php, logging.php, services.php, filesystems.php, app.php, sanctum.php. Rahasia tidak disertakan.
+
+compose.yaml mengharapkan APP_PORT, VITE_PORT, WWWGROUP, WWWUSER, SAIL_XDEBUG_MODE/CONFIG, DB_PASSWORD, DB_DATABASE, DB_USERNAME, FORWARD_DB_PORT, MYSQL_EXTRA_OPTIONS. Konfigurasi MySQL Docker belum otomatis membuat .env memakai MySQL: contoh env memilih SQLite; sesuaikan DB_* bila memilih compose. Frontend URL localhost dikode tetap, bukan env.
+
+14. Development and Deployment Guide
+
+Prasyarat berdasar manifest: PHP 8.3+, Composer, Node/npm bila memakai Vite, dan driver DB yang sesuai. Docker Compose/Sail disediakan, tetapi vendor/Sail runtime tidak diverifikasi. Langkah aman (perintah berikut rekomendasi berdasar konfigurasi, belum dieksekusi):
+1. Masuk mini-ecommerce-api; instal dependensi dengan composer install dan npm install (tidak dilakukan pada analisis ini).
+2. Salin .env.example ke .env, tentukan DB_* dan buat APP_KEY melalui `php artisan key:generate` (perintah mengubah .env).
+3. Jalankan migrasi hanya pada database yang dipastikan disposable/benar: `php artisan migrate`; seeding opsional perlu diperbaiki/ditinjau dahulu karena data seeder dan mismatch skema. Jangan gunakan migrate:fresh pada DB berisi data.
+4. Backend dapat dijalankan via `php artisan serve` atau `./vendor/bin/sail up`; Compose membuka port APP_PORT default 80, VITE_PORT 5173 dan DB 3306. Ini tidak diverifikasi runtime.
+5. Frontend statis dapat disajikan melalui Live Server seperti README atau server web statis; URL API harus sesuai alamat backend dan konfigurasi origin/CORS.
+6. Vite scripts dalam backend: `npm run dev`, `npm run build`; PHPUnit dapat lewat `php artisan test` atau `composer test`. Build/tests tidak dijalankan.
+
+README menyarankan Sail lalu migrate:fresh --seed dan Live Server; perintah reset database destruktif, tidak dijalankan dan tidak aman disalin tanpa memastikan target. Tidak ada pipeline CI/CD atau manifest deployment lain yang ditemukan dalam inventaris. Deployment produksi, HTTPS, domain, origin, dan environment aktual tidak diketahui.
+
+15. Testing and Quality Assessment
+
+Tes ditemukan: tests/Feature/ExampleTest.php memeriksa GET /; tests/Unit/ExampleTest.php assertion true; tests/Feature/SecurityRegisterTest.php memakai RefreshDatabase dan mengecek registrasi tanpa token menghasilkan role PEMBELI. phpunit.xml mengatur APP_ENV testing, DB_DATABASE testing, cache array, queue sync, session array. Tes keamanan hanya mencakup satu kasus; tidak ada tes login, invalid token/role, hak akses, XSS, cart, checkout/transaction, validasi schema/API, atau frontend. Tes tidak dijalankan karena tugas read-only dan tidak ada runtime verification. Jangan menganggap tes lulus.
+
+Kualitas/risiko konsistensi utama: route-doc mismatch; kolom product/product ID/stock tidak konsisten; enum status order tidak cocok; return HTTP status/body tidak seragam; handler tidak validasi cukup; updatePass tidak mengirim response; order insert tanpa transaksi; down orders kosong; seeder/factory memakai atribut yang tak cocok migration.
+
+16. Known Limitations and Incomplete Features
+
+- UI toko dan alur e-commerce sebagian besar belum dibangun; halaman dashboards placeholder.
+- Registrasi tak punya UI; API profile UI tak menampilkan hasil.
+- Demo user/product menggunakan URL route yang tidak terdaftar.
+- Tambah/edit produk belum menyimpan perubahan; admin routes kosong.
+- Tidak ada route add/remove/update keranjang; cart show hanya satu row.
+- Checkout tidak terhubung frontend, tidak mengurangi stok dan tidak menggunakan transaksi.
+- Tidak ada pembayaran gateway atau verifikasi pembayaran pada kode yang ditemukan; payment method enum hanya pilihan COD/TF.
+- Tidak terlihat upload file produk, email, notifikasi order, reset password flow, atau dokumentasi API terstruktur.
+- Database aktual, CORS deployment, migrasi sukses dan kompatibilitas runtime belum terverifikasi.
+
+17. Important File Reference Index
+
+- README.md:1-83 — ringkasan dan instruksi lama.
+- LARAVEL_GUIDE.md:1-74 — panduan Laravel, bukan bukti fitur.
+- front-end/index.html:137-193 — login Fetch.
+- front-end/assets/js/auth-guard.js:1-61 — verifikasi token/navigasi.
+- front-end/assets/js/logout.js:1-37 — logout lokal/server.
+- front-end/user.html:29-78 dan front-end/tes.html:65-104 — pemanggil API demo.
+- front-end/dashboards/*/index.html dan front-end/dashboards/penjual/profile.html:14-37 — dashboard/profil.
+- mini-ecommerce-api/routes/api.php:42-183 — route API aktif dan middleware group.
+- mini-ecommerce-api/bootstrap/app.php:8-25 — route loading, alias middleware dan JSON exception.
+- mini-ecommerce-api/app/Http/Controllers/LoginController.php:17-172 — login/register.
+- mini-ecommerce-api/app/Http/Middleware/CheckToken.php:18-56 — autentikasi token dan role.
+- mini-ecommerce-api/app/Http/Controllers/API/ProductController.php:13-75 — katalog.
+- mini-ecommerce-api/app/Http/Controllers/API/ProfileController.php:11-46 — profil.
+- mini-ecommerce-api/app/Http/Controllers/API/Pembeli/CartController.php:12-105 — keranjang.
+- mini-ecommerce-api/app/Http/Controllers/API/Pembeli/OrderController.php:21-288 — kalkulasi dan order.
+- mini-ecommerce-api/app/Http/Controllers/API/penjual/AddProductController.php:15-44 — stub tambah produk.
+- mini-ecommerce-api/database/migrations/*.php — deklarasi schema; users:14-45, store:14-27, product:14-31, keranjang:14-29, orders:14-30, orders_details:14-29.
+- mini-ecommerce-api/database/seeders/*.php dan database/factories/*.php — seed/factory.
+- mini-ecommerce-api/.env.example, mini-ecommerce-api/config/*.php, mini-ecommerce-api/compose.yaml — konfigurasi.
+- mini-ecommerce-api/composer.json, package.json, vite.config.js, phpunit.xml — dependensi/build/test.
+- mini-ecommerce-api/tests/** — cakupan tes.
+
+18. Glossary and Project-Specific Terminology
+
+- PEMBELI: peran pembeli.
+- PENJUAL: peran penjual.
+- ADMIN: peran administrator; dapat melewati pemeriksaan role di CheckToken.
+- token_sigma: key localStorage frontend yang menyimpan token backend.
+- smlvl: key localStorage dengan kode role numerik dari login (96/59/3).
+- auth.check: alias middleware token kustom; dapat diberi parameter role.
+- COD/TF: nilai payment method yang dideklarasikan schema; arti praktis TF tidak diproses lebih lanjut.
+- NCD/...: pola order code yang dibuat oleh Checkout.
+
+19. Unverified Assumptions and Follow-up Questions
+
+- Apakah route, schema, dependency lock dan konfigurasi runtime yang aktif sesuai dengan file saat ini? Belum diuji.
+- Apakah deployment menggunakan MySQL dari Compose atau SQLite default .env.example? Tidak diketahui.
+- Apakah CORS mengizinkan origin frontend yang dipakai? Tidak dapat dipastikan dari file yang ditemukan.
+- Apakah migrations dapat dijalankan tanpa konflik nama/kolom dan apakah driver mendukung seluruh definisi? Runtime verification diperlukan.
+- Seeder memiliki password/token/data pribadi hard-coded dalam sumber; perlakukan sebagai terekspos dan jangan gunakan akun tersebut.
+- Isi binary favicon, generated data di vendor/node_modules, dan data aktual DB tidak dianalisis. File scratch dibaca sebagai artefak tidak relevan; nilainya tidak dicatat.
+
+20. Analysis Coverage and Limitations
+
+Inventaris mencakup seluruh file first-party non-vendored yang ditemukan melalui rg --files --hidden, termasuk dokumentasi, frontend HTML/JS, routes, controllers, middleware, models, providers, migrations, factories, seeders, config, bootstrap, entrypoint, resources, tests, manifests, compose, dan ignore files. node_modules tidak dianalisis secara internal; merupakan dependensi vendored. vendor/ tidak muncul pada inventaris. Binary assets hanya dicatat keberadaannya. Storage/cache placeholder dan hasil generate tidak dievaluasi sebagai implementasi.
+
+Semua klaim adalah analisis statis terhadap isi saat ini. Tidak ada server dinyalakan, dependency dipasang, tes dijalankan, migrasi/seed dieksekusi, atau database dibaca. URL, status code runtime, SQL migration success, CORS browser dan perilaku sebenarnya memerlukan verifikasi aman pada environment uji terpisah. README dan guide dibandingkan dengan kode, bukan diterima sebagai bukti.
